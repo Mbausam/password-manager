@@ -1,47 +1,11 @@
 /**
  * MIT License
- * 
  * Copyright (c) 2022 mrdcvlsc
  * 
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
+ * Enhanced with JSON API responses, rate limiting on login, edit/change-password routes.
+ */
 
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
-
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
-*/
-
-// import database handler functions
 const Handler = require('./handler');
-
-const PMUsers = {
-  type: 'object',
-  properties: {
-    uid  : { type : 'string' },
-    psw1 : { type : 'string' },
-    psw2 : { type : 'string' }
-  }
-}
-
-const Records = {
-  type: 'object',
-  properties: {
-    username : { type : 'string' },
-    platform : { type : 'string' },
-    password : { type : 'string' }
-  }
-}
 
 const Option = {
 
@@ -50,14 +14,10 @@ const Option = {
       body: {
         type: 'object',
         required: ['uid', 'psw1', 'psw2'],
-        properties: PMUsers.properties
-      },
-      response: {
-        201: {
-          type: 'object',
-          properties: {
-            changes: { type: 'number' }
-          }
+        properties: {
+          uid: { type: 'string', maxLength: 64 },
+          psw1: { type: 'string', maxLength: 128 },
+          psw2: { type: 'string', maxLength: 128 }
         }
       }
     },
@@ -65,21 +25,20 @@ const Option = {
   },
 
   LoginUser: {
+    config: {
+      rateLimit: {
+        max: 5,
+        timeWindow: '1 minute',
+        keyGenerator: (req) => req.ip
+      }
+    },
     schema: {
       body: {
         type: 'object',
         required: ['uid', 'psw'],
         properties: {
-          uid: { type : 'string' },
-          psw: { type : 'string' }
-        }
-      },
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            results: { type: 'number' }
-          }
+          uid: { type: 'string', maxLength: 64 },
+          psw: { type: 'string', maxLength: 128 }
         }
       }
     },
@@ -87,14 +46,6 @@ const Option = {
   },
 
   ViewRecords: {
-    schema: {
-      response: {
-        200: {
-          type: 'array',
-          items: Records
-        }
-      }
-    },
     handler: Handler.ViewRecords
   },
 
@@ -104,22 +55,31 @@ const Option = {
         type: 'object',
         required: ['platform', 'username', 'pass1', 'pass2'],
         properties: {
-          platform: { type : 'string' },
-          username: { type : 'string' },
-          pass1: { type : 'string' },
-          pass2: { type : 'string' },
-        }
-      },
-      response: {
-        201: {
-          type: 'object',
-          properties: {
-            changes: { type: 'number' }
-          }
+          platform: { type: 'string', maxLength: 128 },
+          username: { type: 'string', maxLength: 128 },
+          pass1: { type: 'string', maxLength: 128 },
+          pass2: { type: 'string', maxLength: 128 },
         }
       }
     },
     handler: Handler.AddRecord
+  },
+
+  EditRecord: {
+    schema: {
+      body: {
+        type: 'object',
+        required: ['oldUsername', 'oldPlatform', 'newUsername', 'newPlatform', 'newPassword'],
+        properties: {
+          oldUsername: { type: 'string', maxLength: 128 },
+          oldPlatform: { type: 'string', maxLength: 128 },
+          newUsername: { type: 'string', maxLength: 128 },
+          newPlatform: { type: 'string', maxLength: 128 },
+          newPassword: { type: 'string', maxLength: 128 },
+        }
+      }
+    },
+    handler: Handler.EditRecord
   },
 
   RemoveRecords: {
@@ -129,41 +89,57 @@ const Option = {
         items: {
           type: 'object',
           required: ['username', 'platform'],
-          properties: Records.properties
+          properties: {
+            username: { type: 'string', maxLength: 128 },
+            platform: { type: 'string', maxLength: 128 }
+          }
         }
       }
     },
     handler: Handler.RemoveRecords
+  },
+
+  ChangePassword: {
+    schema: {
+      body: {
+        type: 'object',
+        required: ['currentPassword', 'newPassword1', 'newPassword2'],
+        properties: {
+          currentPassword: { type: 'string', maxLength: 128 },
+          newPassword1: { type: 'string', maxLength: 128 },
+          newPassword2: { type: 'string', maxLength: 128 },
+        }
+      }
+    },
+    handler: Handler.ChangePassword
   }
-}
+};
 
-const RenderMessage = require('./render');
-
-async function actions (fastify)
-{
-  fastify.decorateReply('renderHtml', function(h1,href,linkText) {
-    this.type('text/html');
-    this.send(RenderMessage(h1,href,linkText));
-  });
-
-  // password-manager user actions
+async function actions(fastify) {
+  // User authentication actions
   fastify.post('/login', Option.LoginUser);
   fastify.post('/register', Option.AddUser);
-  fastify.post('/logout', async (req,res) => {
+  fastify.post('/logout', async (req, res) => {
     try {
       await req.session.destroy();
-      return true;
-    } catch(err) {
-      console.error('Logout failed:\n');
-      console.error(err);
-      return false;
+      return res.code(200).send({ success: true, message: 'Logged out successfully.' });
+    } catch (err) {
+      console.error('Logout failed:', err.message);
+      return res.code(500).send({ success: false, message: 'Logout failed.' });
     }
   });
 
-  // user record actions
+  // User info
+  fastify.get('/me', Handler.GetUsername);
+
+  // Record actions
   fastify.get('/records', Option.ViewRecords);
   fastify.post('/records/add', Option.AddRecord);
+  fastify.post('/records/edit', Option.EditRecord);
   fastify.post('/records/remove', Option.RemoveRecords);
+
+  // Account actions
+  fastify.post('/change-password', Option.ChangePassword);
 }
 
 module.exports = actions;

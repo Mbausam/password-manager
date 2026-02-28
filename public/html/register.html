@@ -1,30 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create a Password Manager account">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/global.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/form-style.css">
-    <title>Register</title>
+    <title>Register — Password Manager</title>
 </head>
+
 <body>
+    <div id="toast-container" class="toast-container"></div>
+
     <div class="main">
-        <h1>Register</h1>
-        <form action="register" method="post">
-            <div class="lgn input-field">
-                <input class="register-cred" type="text" placeholder="Username" name="uid" required>
-                <input class="register-cred" type="password" placeholder="Password" name="psw1" required>
-                <input class="register-cred" type="password" placeholder="Re-type Password" name="psw2" required>
+        <div class="logo-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">
+                <path
+                    d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+            </svg>
+        </div>
+        <h1>Create account</h1>
+        <p class="subtitle">Set up your secure vault</p>
+
+        <form id="register-form">
+            <div class="input-field">
+                <input class="register-cred" type="text" placeholder="Username (3-64 characters)" name="uid"
+                    id="reg-uid" required minlength="3" maxlength="64" autocomplete="username">
+                <input class="register-cred" type="password" placeholder="Password" name="psw1" id="reg-psw1" required
+                    minlength="8" maxlength="128">
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="strength-bar"></div>
+                </div>
+                <div class="password-strength-text" id="strength-text"></div>
+                <input class="register-cred" type="password" placeholder="Re-type Password" name="psw2" id="reg-psw2"
+                    required minlength="8" maxlength="128">
             </div>
-            <div class="lgn input-buttons">
-                <input class="btn register" type="submit" value="Confirm">
+            <div class="input-buttons">
+                <input class="btn register" type="submit" value="Create Account" id="reg-submit">
             </div>
         </form>
-        <a class="links" href="/login">Go back to Login</a>
+        <a class="links" href="/login">Already have an account? Sign in</a>
     </div>
+
+    <script src="/js/register.js"></script>
 </body>
+
 </html>

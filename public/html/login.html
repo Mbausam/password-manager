@@ -1,30 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Password Manager - Securely store and manage your passwords">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/form-style.css">
-    <title>Login</title>
+    <title>Login — Password Manager</title>
 </head>
+
 <body>
+    <div id="toast-container" class="toast-container"></div>
+
     <div class="main">
-        <h1>Login</h1>
-        <form action="login" method="POST">
-            <div class="lgn input-field">
-                <input class="login-cred" type="text" placeholder="Username" name="uid" required>
-                <input class="login-cred" type="password" placeholder="Password" name="psw" required>
+        <div class="logo-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">
+                <path
+                    d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
+            </svg>
+        </div>
+        <h1>Welcome back</h1>
+        <p class="subtitle">Sign in to access your vault</p>
+
+        <form id="login-form">
+            <div class="input-field">
+                <input class="login-cred" type="text" placeholder="Username" name="uid" id="login-uid" required
+                    autocomplete="username">
+                <input class="login-cred" type="password" placeholder="Password" name="psw" id="login-psw" required
+                    autocomplete="current-password">
             </div>
-            <div class="lgn input-buttons">
-                <input class="btn login" type="submit" value="Login">
-                <a class="btn sign-up link-button" href="/register">Sign-up</a>
+            <div class="input-buttons">
+                <input class="btn login" type="submit" value="Sign In" id="login-submit">
+                <a class="btn sign-up" href="/register">Create Account</a>
             </div>
         </form>
-        <a class="links" href="/sign-in-with">Sign-in with (WIP)</a>
-        <h5 class="lgn">Please note that this is just a demo app. Any information recorded here is not permanently saved.</h5>
+
+        <h5>Your passwords are encrypted locally with AES-256-GCM before storage.</h5>
     </div>
+
+    <script src="/js/login.js"></script>
 </body>
+
 </html>

@@ -19,8 +19,10 @@
   "homepage": "https://github.com/mrdcvlsc/password-manager#readme",
   "dependencies": {
     "@fastify/cookie": "^11.0.1",
+    "@fastify/csrf-protection": "^7.1.0",
     "@fastify/formbody": "^8.0.1",
     "@fastify/helmet": "^12.0.1",
+    "@fastify/rate-limit": "^10.3.0",
     "@fastify/session": "^11.0.1",
     "@fastify/static": "^8.0.2",
     "bcrypt": "^5.1.1",
